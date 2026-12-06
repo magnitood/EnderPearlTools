@@ -1,0 +1,2 @@
+classTweaker  v1  named
+inject-interface net/minecraft/world/entity/player/Player com/mag/enderpearlsolver/SampleStorage

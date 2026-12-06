@@ -1,0 +1,31 @@
+{
+	"schemaVersion": 1,
+	"id": "enderpearlsolver",
+	"version": "${version}",
+	"name": "enderpearlsolver",
+	"description": "Simulate and visualize Ender Pearl trajectory and solve for ender pearl throw angles",
+	"authors": [
+		"magnitood"
+	],
+	"contact": {
+		"homepage": "magnitood.xyz",
+		"sources": "https://github.com/magnitood/enderpearlsolver"
+	},
+	"license": "MIT",
+	"icon": "assets/enderpearlsolver/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.mag.enderpearlsolver.EnderPearlSolver"
+		]
+	},
+	"mixins": [
+		"enderpearlsolver.mixins.json"
+	],
+    "accessWidener": "enderpearlsolver.classtweaker",
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.16.1",
+		"java": ">=8"
+	}
+}

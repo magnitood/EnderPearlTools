@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.mag.enderpearlsolver.mixin",
+	"compatibilityLevel": "JAVA_8",
+	"mixins": [
+		"LevelRendererMixin",
+        "PlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
