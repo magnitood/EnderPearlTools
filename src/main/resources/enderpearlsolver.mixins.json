@@ -3,8 +3,7 @@
 	"package": "com.mag.enderpearlsolver.mixin",
 	"compatibilityLevel": "JAVA_8",
 	"mixins": [
-		"LevelRendererMixin",
-        "PlayerMixin"
+		"LevelRendererMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
