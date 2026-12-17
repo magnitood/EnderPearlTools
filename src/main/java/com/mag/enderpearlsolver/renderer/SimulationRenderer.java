@@ -1,0 +1,89 @@
+package com.mag.enderpearlsolver.renderer;
+
+import com.mag.enderpearlsolver.PearlSimulator;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
+
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.world.entity.EntityType;
+
+public class SimulationRenderer {
+    public static void renderSimulationSamples(PoseStack poseStack, Camera cam, RenderBuffers renderBuffers) {
+        assert(PearlSimulator.samples.length % 3 == 0);
+
+        float[] samples = PearlSimulator.samples;
+        MultiBufferSource.BufferSource bufferSource = renderBuffers.bufferSource();
+
+        float camX = (float) cam.getPosition().x;
+        float camY = (float) cam.getPosition().y;
+        float camZ = (float) cam.getPosition().z;
+
+        float radius = EntityType.ENDER_PEARL.getHeight()/2;
+        int color = 0x5BCEFA;
+
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(CustomRenderType.TRIANGLES);
+        float r = ((color >> 16) & 0xFF)/(float)0xFF;
+        float g = ((color >> 8 ) & 0xFF)/(float)0xFF;
+        float b = ((color >> 0) & 0xFF)/(float)0xFF;
+
+        for (int i = 0; i < PearlSimulator.samplesSize; i += 3) {
+            float x = samples[i];
+            float y = samples[i+1];
+            float z = samples[i+2];
+            renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius, r, g, b);
+        }
+        bufferSource.endBatch(CustomRenderType.TRIANGLES);
+
+    }
+
+    public static void renderDiamond(
+        VertexConsumer vertexConsumer,
+        Matrix4f mat,
+        float xOffset, float yOffset, float zOffset,
+        float radius,
+        float r, float g, float b
+    ) {
+        // front tl
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + 0f, zOffset + radius).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + radius, yOffset + 0f, zOffset + 0f).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + radius, zOffset + 0f).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+
+        // front tl
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + 0f, zOffset + radius).color(r, g, b, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + radius, zOffset + 0f).color(r, g, b, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + -radius, yOffset + 0f, zOffset + 0f).color(r, g, b, 1f).endVertex();
+
+        // front bl
+        vertexConsumer.vertex(mat, xOffset +  0f, yOffset +  0f, zOffset + radius).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + -radius, yOffset +  0f, zOffset + 0f).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset +  0f, yOffset + -radius, zOffset + 0f).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+
+        // front br
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset +  0f, zOffset + radius).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + -radius, zOffset + 0f).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + radius, yOffset +  0f, zOffset + 0f).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+
+        // back tr
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + 0f, zOffset + -radius).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + radius, zOffset + 0f).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + radius, yOffset + 0f, zOffset + 0f).color(r*0.85f, g*0.85f, b*0.85f, 1f).endVertex();
+
+        // back tl
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + 0f, zOffset + -radius).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + -radius, yOffset + 0f, zOffset + 0f).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + radius, zOffset + 0f).color(r*0.9f, g*0.9f, b*0.9f, 1f).endVertex();
+
+        // back bl
+        vertexConsumer.vertex(mat, xOffset +  0f, yOffset +  0f, zOffset + -radius).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset +  0f, yOffset + -radius, zOffset + 0f).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + -radius, yOffset +  0f, zOffset + 0f).color(r*0.95f, g*0.95f, b*0.95f, 1f).endVertex();
+
+        // back br
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset +  0f, zOffset + -radius).color(r, g, b, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + radius, yOffset +  0f, zOffset + 0f).color(r, g, b, 1f).endVertex();
+        vertexConsumer.vertex(mat, xOffset + 0f, yOffset + -radius, zOffset + 0f).color(r, g, b, 1f).endVertex();
+    }
+}

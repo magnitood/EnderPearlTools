@@ -14,9 +14,9 @@
 	"license": "MIT",
 	"icon": "assets/enderpearlsolver/icon.png",
 	"environment": "*",
-	"entrypoints": {
+    "entrypoints": {
 		"main": [
-			"com.mag.enderpearlsolver.EnderPearlSolver"
+			"com.mag.enderpearlsolver.EntryPoint"
 		]
 	},
 	"mixins": [

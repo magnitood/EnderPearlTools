@@ -1,9 +1,5 @@
 package com.mag.enderpearlsolver;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -13,9 +9,13 @@ public class PearlSimulator {
     private static int simSteps = 200;
 
     // stored as [x, y, z, x, y, z, ...]
-    private static List<Double> samples = new ArrayList<>(simSteps * 3);
+    public static float[] samples = new float[simSteps * 3];
 
-    // Simulation state
+    public static int samplesSize = 0;
+
+    //////////////////////
+    // Simulation state //
+    //////////////////////
 
     // avoiding Vec3 because allocating large amounts of vec3 per frame causes tremendous heap pressure
     private static double xPosition;
@@ -26,7 +26,7 @@ public class PearlSimulator {
     private static double yDeltaMovement;
     private static double zDeltaMovement;
 
-	private static MutableBlockPos blockPosition;
+	// private static MutableBlockPos blockPosition;
 	private static float yRot;
 	private static float xRot;
 	private static float yRotO;
@@ -35,7 +35,7 @@ public class PearlSimulator {
 	private static Level level;
     private static boolean isInWater;
 
-    public static List<Double> simulatePearlThrow(Player player) {
+    public static float[] simulatePearlThrow(Player player) {
         long start = System.nanoTime();
 
         level = player.level;
@@ -68,12 +68,12 @@ public class PearlSimulator {
         Vec3 playerDeltaMovement = player.getDeltaMovement();
         addDeltaMovement(playerDeltaMovement.x, player.isOnGround() ? 0.0 : playerDeltaMovement.y, playerDeltaMovement.z);
 
-        samples.clear();
+        // samples.clear();
+        clearSamples();
         for (int i = 0; i < simSteps; i++) {
 
             // after super.tick()
             // ignoring hitting for now
-
             double d = xPosition + xDeltaMovement;
             double e = yPosition + yDeltaMovement;
             double f = zPosition + zDeltaMovement;
@@ -83,7 +83,6 @@ public class PearlSimulator {
             scaleDeltaMovement(h);
             //if (!this.isNoGravity()) {
             if (true) {
-                // Vec3 vec32 = this.getDeltaMovement();
                 setDeltaMovement(xDeltaMovement, yDeltaMovement - 0.03F, zDeltaMovement);
             }
 
@@ -92,13 +91,11 @@ public class PearlSimulator {
             yPosition = e;
             zPosition = f;
 
-            samples.add(xPosition);
-            samples.add(yPosition);
-            samples.add(zPosition);
+            pushSample((float) xPosition, (float) yPosition, (float) zPosition);
         }
 
         long end = System.nanoTime();
-        EnderPearlSolver.LOGGER.info("Time to compute: " + (end - start)/1000.0f + "us");
+        // EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
         return samples;
     }
 
@@ -205,6 +202,22 @@ public class PearlSimulator {
 		return Mth.lerp(0.2F, f, g);
 	}
 
-    public static void renderSamples() {
+    public static int getSimSteps() {
+        return simSteps;
+    }
+
+    public static void setSimSteps(int s) {
+        simSteps = s;
+        samples = new float[simSteps * 3];
+    }
+
+    private static void clearSamples() {
+        samplesSize = 0;
+    }
+
+    private static void pushSample(float x, float y, float z) {
+        samples[samplesSize++] = x;
+        samples[samplesSize++] = y;
+        samples[samplesSize++] = z;
     }
 }
