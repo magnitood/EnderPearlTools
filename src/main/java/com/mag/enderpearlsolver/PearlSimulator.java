@@ -1,17 +1,28 @@
 package com.mag.enderpearlsolver;
 
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 
 public class PearlSimulator {
     private static int simSteps = 200;
 
     // stored as [x, y, z, x, y, z, ...]
     public static float[] samples = new float[simSteps * 3];
-
     public static int samplesSize = 0;
+
+    // marks the last sample as hitted
+    public static boolean pearlHitted = false;
 
     //////////////////////
     // Simulation state //
@@ -31,22 +42,23 @@ public class PearlSimulator {
 	private static float xRot;
 	private static float yRotO;
 	private static float xRotO;
+    private static AABB bb;
 
 	private static Level level;
-    private static boolean isInWater;
+    private static boolean wasTouchingWater;
+
 
     public static float[] simulatePearlThrow(Player player) {
         long start = System.nanoTime();
 
+        wasTouchingWater = false;
+        pearlHitted = false;
         level = player.level;
-
 
         // constructor
         // this is a setpos call
         // blockpos is set here
-        xPosition = player.getX();
-        yPosition = player.getEyeY() - 0.1F;
-        zPosition = player.getZ();
+        setPos(player.getX(), player.getEyeY() - 0.1F, player.getZ());
 
         xRot = player.xRot;
         yRot = player.yRot;
@@ -68,35 +80,73 @@ public class PearlSimulator {
         Vec3 playerDeltaMovement = player.getDeltaMovement();
         addDeltaMovement(playerDeltaMovement.x, player.isOnGround() ? 0.0 : playerDeltaMovement.y, playerDeltaMovement.z);
 
-        // samples.clear();
         clearSamples();
         for (int i = 0; i < simSteps; i++) {
 
-            // after super.tick()
+            // super tick relevant things
+            // this.handleNetherPortal(); // TODO(mag): implement this in solver stage
+            // this.updateInWaterStateAndDoFluidPushing();
+            // if (this.getY() < -64.0) {
+            //     this.outOfWorld();
+            // }
+
+            HitResult hitResult = getHitResult();
+            if (hitResult.getType() != HitResult.Type.MISS) {
+                pearlHitted = true;
+                pushSample((float)xPosition, (float)yPosition, (float)zPosition);
+                break;
+            }
+
             // ignoring hitting for now
             double d = xPosition + xDeltaMovement;
             double e = yPosition + yDeltaMovement;
             double f = zPosition + zDeltaMovement;
             updateRotation();
-            float h = isInWater ? 0.8F : 0.99F;
+            float h = wasTouchingWater ? 0.8F : 0.99F;
 
             scaleDeltaMovement(h);
-            //if (!this.isNoGravity()) {
-            if (true) {
-                setDeltaMovement(xDeltaMovement, yDeltaMovement - 0.03F, zDeltaMovement);
-            }
 
-            // setPos(d, e, f);
-            xPosition = d;
-            yPosition = e;
-            zPosition = f;
+            setDeltaMovement(xDeltaMovement, yDeltaMovement - 0.03F, zDeltaMovement);
+
+            setPos(d, e, f);
 
             pushSample((float) xPosition, (float) yPosition, (float) zPosition);
         }
 
         long end = System.nanoTime();
-        // EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
+        EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
         return samples;
+    }
+
+    private static HitResult getHitResult() {
+        ClipContext.Block block = ClipContext.Block.OUTLINE;
+        Vec3 from = new Vec3(xPosition, yPosition, zPosition);
+        Vec3 to = new Vec3(xPosition + xDeltaMovement, yPosition + yDeltaMovement, zPosition + zDeltaMovement);
+
+        CollisionContext colisionContext = new EntityCollisionContext(false, yPosition, Items.AIR, fluid -> false);
+        ClipContext c = new ClipContext(from, to, block, Fluid.NONE, null);
+        c.collisionContext = colisionContext;
+
+        HitResult blockHitResult = level.clip(c);
+        if (blockHitResult.getType() != HitResult.Type.MISS) {
+            to = blockHitResult.getLocation();
+        }
+
+        HitResult entityHitResult = ProjectileUtil.getEntityHitResult(
+            level, null, from, to, bb.expandTowards(xDeltaMovement, yDeltaMovement, zDeltaMovement).inflate(1.0), entity -> true
+        );
+
+        return (entityHitResult != null) ? entityHitResult : blockHitResult;
+    }
+
+    private static void setPos(double x, double y, double z) {
+        xPosition = x;
+        yPosition = y;
+        zPosition = z;
+
+        float g = EntityType.ENDER_PEARL.getWidth()/2;
+        float h = EntityType.ENDER_PEARL.getHeight();
+        bb = new AABB(x - g, y, z - g, x + g, y + h, z + g);
     }
 
     // public void throwableProjectileTick() {

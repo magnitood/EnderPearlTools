@@ -12,7 +12,7 @@ import net.minecraft.world.entity.EntityType;
 
 public class SimulationRenderer {
     public static void renderSimulationSamples(PoseStack poseStack, Camera cam, RenderBuffers renderBuffers) {
-        assert(PearlSimulator.samples.length % 3 == 0);
+        assert(PearlSimulator.samplesSize % 3 == 0);
 
         float[] samples = PearlSimulator.samples;
         MultiBufferSource.BufferSource bufferSource = renderBuffers.bufferSource();
@@ -23,19 +23,35 @@ public class SimulationRenderer {
 
         float radius = EntityType.ENDER_PEARL.getHeight()/2;
         int color = 0x5BCEFA;
+        int hitColor = 0xF5A9B8;
 
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(CustomRenderType.TRIANGLES);
-        float r = ((color >> 16) & 0xFF)/(float)0xFF;
-        float g = ((color >> 8 ) & 0xFF)/(float)0xFF;
-        float b = ((color >> 0) & 0xFF)/(float)0xFF;
+        if (PearlSimulator.samplesSize > 0) {
+            VertexConsumer vertexConsumer = bufferSource.getBuffer(CustomRenderType.TRIANGLES);
+            float r = ((color >> 16) & 0xF)/(float)0xFF;
+            float g = ((color >> 8 ) & 0xFF)/(float)0xFF;
+            float b = ((color >> 0) & 0xFF)/(float)0xFF;
 
-        for (int i = 0; i < PearlSimulator.samplesSize; i += 3) {
-            float x = samples[i];
-            float y = samples[i+1];
-            float z = samples[i+2];
-            renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius, r, g, b);
+            for (int i = 0; i < PearlSimulator.samplesSize - 3; i += 3) {
+                float x = samples[i];
+                float y = samples[i+1];
+                float z = samples[i+2];
+                renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius, r, g, b);
+            }
+
+            float x = samples[PearlSimulator.samplesSize-3];
+            float y = samples[PearlSimulator.samplesSize-3 + 1];
+            float z = samples[PearlSimulator.samplesSize-3 + 2];
+            r = ((hitColor >> 16) & 0xFF)/(float)0xFF;
+            g = ((hitColor >> 8 ) & 0xFF)/(float)0xFF;
+            b = ((hitColor >> 0) & 0xFF)/(float)0xFF;
+            if (PearlSimulator.pearlHitted) {
+                renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius+0.2f, r, g, b);
+            } else {
+                renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius, r, g, b);
+            }
+
+            bufferSource.endBatch(CustomRenderType.TRIANGLES);
         }
-        bufferSource.endBatch(CustomRenderType.TRIANGLES);
 
     }
 

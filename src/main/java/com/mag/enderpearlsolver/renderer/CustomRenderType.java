@@ -1,13 +1,10 @@
 package com.mag.enderpearlsolver.renderer;
 
-import java.util.OptionalDouble;
-
 import org.lwjgl.opengl.GL11;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
-import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 
 public class CustomRenderType extends RenderType {
