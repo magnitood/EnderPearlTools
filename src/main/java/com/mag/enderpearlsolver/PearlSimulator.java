@@ -1,5 +1,6 @@
 package com.mag.enderpearlsolver;
 
+import imgui.type.ImBoolean;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -24,11 +26,14 @@ public class PearlSimulator {
     // marks the last sample as hitted
     public static boolean pearlHitted = false;
 
+    public static ImBoolean simulateEntityCollision = new ImBoolean(true);
+    public static ImBoolean simulateBlockCollision = new ImBoolean(true);
+
     //////////////////////
     // Simulation state //
     //////////////////////
 
-    // avoiding Vec3 because allocating large amounts of vec3 per frame causes tremendous heap pressure
+    // avoiding Vec3 because allocating large amounts of vec3 per frame causes heap pressure
     private static double xPosition;
     private static double yPosition;
     private static double zPosition;
@@ -37,31 +42,39 @@ public class PearlSimulator {
     private static double yDeltaMovement;
     private static double zDeltaMovement;
 
-	// private static MutableBlockPos blockPosition;
-	private static float yRot;
-	private static float xRot;
-	private static float yRotO;
-	private static float xRotO;
+    // private static MutableBlockPos blockPosition;
+    private static float yRot;
+    private static float xRot;
+    private static float yRotO;
+    private static float xRotO;
     private static AABB bb;
 
-	private static Level level;
+    private static Level level;
     private static boolean wasTouchingWater;
 
 
-    public static float[] simulatePearlThrow(Player player) {
+    // public static float[] simulatePearlThrow(Player player) {
+    public static float[] simulatePearlThrow(
+        Level level_,
+        Player player,
+        double xPlayerPosition, double yPlayerPosition, double zPlayerPosition,
+        float xPlayerRot, float yPlayerRot,
+        double xPlayerDeltaMovement, double yPlayerDeltaMovement, double zPlayerDeltaMovement,
+        boolean playerIsOnGround
+    ) {
         long start = System.nanoTime();
 
         wasTouchingWater = false;
         pearlHitted = false;
-        level = player.level;
+        PearlSimulator.level = level_;
 
         // constructor
         // this is a setpos call
         // blockpos is set here
-        setPos(player.getX(), player.getEyeY() - 0.1F, player.getZ());
+        setPos(xPlayerPosition, yPlayerPosition + player.getEyeHeight() - 0.1F, zPlayerPosition);
 
-        xRot = player.xRot;
-        yRot = player.yRot;
+        xRot = xPlayerRot;
+        yRot = yPlayerRot;
 
         float k = -Mth.sin(yRot * (float) (Math.PI / 180.0)) * Mth.cos(xRot * (float) (Math.PI / 180.0));
         float l = -Mth.sin((xRot) * (float) (Math.PI / 180.0));
@@ -77,15 +90,15 @@ public class PearlSimulator {
         xRotO = xRot;
         yRotO = yRot;
 
-        Vec3 playerDeltaMovement = player.getDeltaMovement();
-        addDeltaMovement(playerDeltaMovement.x, player.isOnGround() ? 0.0 : playerDeltaMovement.y, playerDeltaMovement.z);
+        // Vec3 playerDeltaMovement = player.getDeltaMovement();
+        addDeltaMovement(xPlayerDeltaMovement, playerIsOnGround ? 0.0 : yPlayerDeltaMovement, zPlayerDeltaMovement);
 
         clearSamples();
         for (int i = 0; i < simSteps; i++) {
 
             // super tick relevant things
             // this.handleNetherPortal(); // TODO(mag): implement this in solver stage
-            // this.updateInWaterStateAndDoFluidPushing();
+            // this.updateInWaterStateAndDoFluidPushing(); // this is the hard one
             // if (this.getY() < -64.0) {
             //     this.outOfWorld();
             // }
@@ -114,14 +127,18 @@ public class PearlSimulator {
         }
 
         long end = System.nanoTime();
-        EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
+        // EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
         return samples;
     }
 
     private static HitResult getHitResult() {
+        if (!simulateBlockCollision.get())
+            return new BlockHitResult(true, null, null, null, false);
+
         ClipContext.Block block = ClipContext.Block.OUTLINE;
         Vec3 from = new Vec3(xPosition, yPosition, zPosition);
         Vec3 to = new Vec3(xPosition + xDeltaMovement, yPosition + yDeltaMovement, zPosition + zDeltaMovement);
+
 
         CollisionContext colisionContext = new EntityCollisionContext(false, yPosition, Items.AIR, fluid -> false);
         ClipContext c = new ClipContext(from, to, block, Fluid.NONE, null);
@@ -132,9 +149,12 @@ public class PearlSimulator {
             to = blockHitResult.getLocation();
         }
 
-        HitResult entityHitResult = ProjectileUtil.getEntityHitResult(
-            level, null, from, to, bb.expandTowards(xDeltaMovement, yDeltaMovement, zDeltaMovement).inflate(1.0), entity -> true
-        );
+        HitResult entityHitResult = null;
+        if (simulateEntityCollision.get()) {
+            entityHitResult = ProjectileUtil.getEntityHitResult(
+                level, null, from, to, bb.expandTowards(xDeltaMovement, yDeltaMovement, zDeltaMovement).inflate(1.0), entity -> true
+            );
+        }
 
         return (entityHitResult != null) ? entityHitResult : blockHitResult;
     }
@@ -212,8 +232,8 @@ public class PearlSimulator {
     }
 
     private static void normalizeDeltaMovement() {
-		double d = Mth.sqrt(xDeltaMovement * xDeltaMovement + yDeltaMovement * yDeltaMovement + zDeltaMovement * zDeltaMovement);
-		if (d < 1.0E-4) {
+        double d = Mth.sqrt(xDeltaMovement * xDeltaMovement + yDeltaMovement * yDeltaMovement + zDeltaMovement * zDeltaMovement);
+        if (d < 1.0E-4) {
             xDeltaMovement = 0;
             yDeltaMovement = 0;
             zDeltaMovement = 0;
@@ -235,22 +255,22 @@ public class PearlSimulator {
     }
 
     private static void updateRotation() {
-		float f = Mth.sqrt(getHorizontalDistanceSqr(xDeltaMovement, yDeltaMovement, zDeltaMovement));
-		xRot = lerpRotation(xRotO, (float)(Mth.atan2(yDeltaMovement, f) * 180.0F / (float)Math.PI));
-		yRot = lerpRotation(yRotO, (float)(Mth.atan2(xDeltaMovement, zDeltaMovement) * 180.0F / (float)Math.PI));
+        float f = Mth.sqrt(getHorizontalDistanceSqr(xDeltaMovement, yDeltaMovement, zDeltaMovement));
+        xRot = lerpRotation(xRotO, (float)(Mth.atan2(yDeltaMovement, f) * 180.0F / (float)Math.PI));
+        yRot = lerpRotation(yRotO, (float)(Mth.atan2(xDeltaMovement, zDeltaMovement) * 180.0F / (float)Math.PI));
     }
 
-	private static float lerpRotation(float f, float g) {
-		while (g - f < -180.0F) {
-			f -= 360.0F;
-		}
+    private static float lerpRotation(float f, float g) {
+        while (g - f < -180.0F) {
+            f -= 360.0F;
+        }
 
-		while (g - f >= 180.0F) {
-			f += 360.0F;
-		}
+        while (g - f >= 180.0F) {
+            f += 360.0F;
+        }
 
-		return Mth.lerp(0.2F, f, g);
-	}
+        return Mth.lerp(0.2F, f, g);
+    }
 
     public static int getSimSteps() {
         return simSteps;

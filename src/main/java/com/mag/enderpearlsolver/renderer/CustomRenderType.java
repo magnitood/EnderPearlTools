@@ -13,7 +13,7 @@ public class CustomRenderType extends RenderType {
     }
 
     public static final RenderType TRIANGLES = create(
-            "enderpearlsolver:transluscent_triangles",
+            "enderpearlsolver:triangles",
             DefaultVertexFormat.POSITION_COLOR,
             GL11.GL_TRIANGLES,
             200 * 24 * DefaultVertexFormat.POSITION_COLOR.getVertexSize(),
@@ -21,5 +21,21 @@ public class CustomRenderType extends RenderType {
             false, // sortOnUpload
             RenderType.CompositeState.builder()
                 .createCompositeState(false)
+    );
+
+    public static final RenderType TRIANGLES_OUTLINE = create(
+            "enderpearlsolver:triangles_outline",
+            DefaultVertexFormat.POSITION_COLOR,
+            GL11.GL_TRIANGLES,
+            200 * 24 * DefaultVertexFormat.POSITION_COLOR.getVertexSize(),
+            false, // affectsCrumbling
+            false, // sortOnUpload
+            RenderType.CompositeState.builder()
+                .setDepthTestState(NO_DEPTH_TEST)
+                .setCullState(NO_CULL)
+                .setAlphaState(DEFAULT_ALPHA)
+                .setFogState(NO_FOG)
+                .setOutputState(OUTLINE_TARGET)
+                .createCompositeState(OutlineProperty.IS_OUTLINE)
     );
 }
