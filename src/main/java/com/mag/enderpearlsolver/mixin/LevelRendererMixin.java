@@ -14,8 +14,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mag.enderpearlsolver.PearlSimulator;
 import com.mag.enderpearlsolver.renderer.SimulationRenderer;
-import com.mag.enderpearlsolver.ui.ImGuiManager;
-import com.mag.enderpearlsolver.ui.Ui;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
 
@@ -37,10 +35,6 @@ public abstract class LevelRendererMixin {
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
     private void onRenderLevelHead(CallbackInfo ci) {
-        ImGuiManager.newFrame();
-
-        Ui.showMainMenu();
-
         if (minecraft.player.isHolding(Items.ENDER_PEARL)) {
             Player player = minecraft.player;
             Vec3 playerPosition = player.position();
@@ -53,11 +47,6 @@ public abstract class LevelRendererMixin {
                 player.isOnGround()
             );
         }
-    }
-
-    @Inject(method = "renderLevel", at = @At("TAIL"))
-    private void onRenderLevelTail(CallbackInfo ci) {
-        ImGuiManager.render();
     }
 
     @Inject(

@@ -3,6 +3,7 @@
 	"package": "com.mag.enderpearlsolver.mixin",
 	"compatibilityLevel": "JAVA_8",
 	"mixins": [
+        "GameRendererMixin",
         "ClipContextMixin",
         "MinecraftMixin",
 		"LevelRendererMixin"

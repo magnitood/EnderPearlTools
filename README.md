@@ -1,4 +1,4 @@
-== TODO
+## TODO
 - [ ] add readme
 - [ ] complete ender pearl simulation
   - [ ] implement seeded randomeness
@@ -10,6 +10,9 @@
     - [ ] Pearl parameters set to player
     - [ ] copy /execute command for player
   - [ ] renderer config
-  - [ ] fix ui rendering in proper pass
+  - [x] fix ui rendering in proper pass
   - [ ] add shortcuts for grabbing and ungrabbing mouse
   - [ ] add shortcuts for opening and closing ui
+- [ ] setup proper ci/cd
+- [ ] multi version support
+- [ ] add tests
