@@ -1,6 +1,15 @@
 == TODO
 - [ ] add readme
 - [ ] complete ender pearl simulation
-    - [ ] implement seeded randomeness
-    - [ ] implement fluid pushing
-    - [ ] implement nether portal handling
+  - [ ] implement seeded randomeness
+  - [ ] implement fluid pushing
+  - [ ] implement nether portal handling
+- [ ] ui
+  - [ ] simulator config
+    - [ ] Manual pearl throw parameter setting
+    - [ ] Pearl parameters set to player
+    - [ ] copy /execute command for player
+  - [ ] renderer config
+  - [ ] fix ui rendering in proper pass
+  - [ ] add shortcuts for grabbing and ungrabbing mouse
+  - [ ] add shortcuts for opening and closing ui
