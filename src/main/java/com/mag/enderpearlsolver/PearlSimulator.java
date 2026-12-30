@@ -52,8 +52,9 @@ public class PearlSimulator {
     private static Level level;
     private static boolean wasTouchingWater;
 
+    // debug diagnostics
+    public static long nanoSimulationTime = 0;
 
-    // public static float[] simulatePearlThrow(Player player) {
     public static float[] simulatePearlThrow(
         Level level_,
         Player player,
@@ -127,7 +128,8 @@ public class PearlSimulator {
         }
 
         long end = System.nanoTime();
-        // EntryPoint.LOGGER.info("Compute Time: " + (end - start)/1000f + "us");
+
+        nanoSimulationTime = end - start;
         return samples;
     }
 
@@ -167,6 +169,8 @@ public class PearlSimulator {
         float g = EntityType.ENDER_PEARL.getWidth()/2;
         float h = EntityType.ENDER_PEARL.getHeight();
         bb = new AABB(x - g, y, z - g, x + g, y + h, z + g);
+
+        // TODO(mag): set blockpos here if needed later
     }
 
     // public void throwableProjectileTick() {

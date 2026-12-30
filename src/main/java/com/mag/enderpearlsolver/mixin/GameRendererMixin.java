@@ -8,8 +8,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
+import com.mag.enderpearlsolver.ui.CustomKeyMappings;
 import com.mag.enderpearlsolver.ui.ImGuiManager;
-import com.mag.enderpearlsolver.ui.Ui;
+import com.mag.enderpearlsolver.ui.ModSettings;
 
 import net.minecraft.client.renderer.GameRenderer;
 
@@ -26,7 +27,12 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "render", at = @At(value = "HEAD"))
     private void onRender(CallbackInfo ci) {
+        if (CustomKeyMappings.TOGGLE_UI.consumeClick()) {
+            ModSettings.showModMenu.set(!ModSettings.showModMenu.get());
+        }
+
         ImGuiManager.newFrame();
-        Ui.showMainMenu();
+
+        ImGuiManager.showMainMenu();
     }
 }

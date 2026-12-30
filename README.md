@@ -1,9 +1,10 @@
 ## TODO
 - [ ] add readme
-- [ ] complete ender pearl simulation
+- [ ] simulation
   - [ ] implement seeded randomeness
   - [ ] implement fluid pushing
   - [ ] implement nether portal handling
+  - [ ] add performance profiler (average, 1% lows times)
 - [ ] ui
   - [ ] simulator config
     - [ ] Manual pearl throw parameter setting
@@ -11,8 +12,9 @@
     - [ ] copy /execute command for player
   - [ ] renderer config
   - [x] fix ui rendering in proper pass
+  - [ ] fix imgui scaling
   - [ ] add shortcuts for grabbing and ungrabbing mouse
-  - [ ] add shortcuts for opening and closing ui
+  - [x] add shortcuts for opening and closing ui
 - [ ] setup proper ci/cd
 - [ ] multi version support
 - [ ] add tests

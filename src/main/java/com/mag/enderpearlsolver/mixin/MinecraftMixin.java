@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
     @Inject(method = "<init>", at = @At(value = "TAIL"))
-    private void onInit(CallbackInfo ci) {
+    private void onInitTail(CallbackInfo ci) {
         if (!ImGuiManager.initialized)
             ImGuiManager.initialize();
     }
