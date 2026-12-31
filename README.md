@@ -1,20 +1,21 @@
 ## TODO
 - [ ] add readme
 - [ ] simulation
-  - [ ] implement seeded randomeness
-  - [ ] implement fluid pushing
-  - [ ] implement nether portal handling
-  - [ ] add performance profiler (average, 1% lows times)
+  - [ ] implement seeded randomeness (trivial)
+  - [ ] implement fluid pushing (moderate)
+  - [ ] implement nether portal handling (moderate)
+  - [ ] add performance profiler (average, 1% lows times) (moderate)
+  - [ ] add 1 tick ahead simulation (hard)
 - [ ] ui
-  - [ ] simulator config
+  - [ ] simulator config (trivial)
     - [ ] Manual pearl throw parameter setting
     - [ ] Pearl parameters set to player
     - [ ] copy /execute command for player
-  - [ ] renderer config
+  - [ ] renderer config (trivial)
   - [x] fix ui rendering in proper pass
-  - [ ] fix imgui scaling
-  - [ ] add shortcuts for grabbing and ungrabbing mouse
+  - [ ] fix imgui scaling (hard)
+  - [x] add shortcuts for grabbing and ungrabbing mouse
   - [x] add shortcuts for opening and closing ui
-- [ ] setup proper ci/cd
-- [ ] multi version support
-- [ ] add tests
+- [ ] setup proper ci/cd (moderate)
+- [ ] multi version support (hard)
+- [ ] add tests (hard)

@@ -1,6 +1,6 @@
 package com.mag.enderpearlsolver.renderer;
 
-import com.mag.enderpearlsolver.PearlSimulator;
+import com.mag.enderpearlsolver.EnderPearlTools;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
@@ -15,9 +15,9 @@ public class SimulationRenderer {
     public static ImBoolean renderOutline = new ImBoolean(false);
 
     public static void renderSimulationSamples(PoseStack poseStack, Camera cam, RenderBuffers renderBuffers) {
-        assert(PearlSimulator.samplesSize % 3 == 0);
+        assert(EnderPearlTools.sim.samplesSize % 3 == 0);
 
-        float[] samples = PearlSimulator.samples;
+        float[] samples = EnderPearlTools.sim.samples;
 
         float camX = (float) cam.getPosition().x;
         float camY = (float) cam.getPosition().y;
@@ -27,7 +27,7 @@ public class SimulationRenderer {
         int color = 0x5BCEFA;
         int hitColor = 0xF5A9B8;
 
-        if (PearlSimulator.samplesSize > 0) {
+        if (EnderPearlTools.sim.samplesSize > 0) {
             MultiBufferSource.BufferSource bufferSource = renderBuffers.bufferSource();
             VertexConsumer vertexConsumer = bufferSource.getBuffer(CustomRenderType.TRIANGLES);
             VertexConsumer outlineConsumer = renderBuffers.outlineBufferSource().getBuffer(CustomRenderType.TRIANGLES_OUTLINE);
@@ -36,7 +36,7 @@ public class SimulationRenderer {
             float g = ((color >>  8) & 0xFF)/(float)0xFF;
             float b = ((color >>  0) & 0xFF)/(float)0xFF;
 
-            for (int i = 0; i < PearlSimulator.samplesSize - 3; i += 3) {
+            for (int i = 0; i < EnderPearlTools.sim.samplesSize - 3; i += 3) {
                 float x = samples[i];
                 float y = samples[i+1];
                 float z = samples[i+2];
@@ -44,13 +44,13 @@ public class SimulationRenderer {
                 renderDiamondOutline(outlineConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius, r, g, b);
             }
 
-            float x = samples[PearlSimulator.samplesSize-3];
-            float y = samples[PearlSimulator.samplesSize-3 + 1];
-            float z = samples[PearlSimulator.samplesSize-3 + 2];
+            float x = samples[EnderPearlTools.sim.samplesSize-3];
+            float y = samples[EnderPearlTools.sim.samplesSize-3 + 1];
+            float z = samples[EnderPearlTools.sim.samplesSize-3 + 2];
             r = ((hitColor >> 16) & 0xFF)/(float)0xFF;
             g = ((hitColor >>  8) & 0xFF)/(float)0xFF;
             b = ((hitColor >>  0) & 0xFF)/(float)0xFF;
-            if (PearlSimulator.pearlHitted) {
+            if (EnderPearlTools.sim.pearlHitted) {
                 renderDiamond(vertexConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius+0.2f, r, g, b);
                 renderDiamondOutline(outlineConsumer, poseStack.last().pose(), x - camX, y - camY, z - camZ, radius+0.2f, r, g, b);
             } else {

@@ -12,7 +12,7 @@ import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mag.enderpearlsolver.PearlSimulator;
+import com.mag.enderpearlsolver.EnderPearlTools;
 import com.mag.enderpearlsolver.renderer.SimulationRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
@@ -39,7 +39,7 @@ public abstract class LevelRendererMixin {
             Player player = minecraft.player;
             Vec3 playerPosition = player.position();
             Vec3 playerDeltaMovement = player.getDeltaMovement();
-            PearlSimulator.simulatePearlThrow(
+            EnderPearlTools.sim.simulatePearlThrow(
                 player.level, player,
                 playerPosition.x, playerPosition.y, playerPosition.z,
                 player.xRot, player.yRot,

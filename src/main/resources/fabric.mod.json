@@ -16,7 +16,7 @@
 	"environment": "*",
     "entrypoints": {
 		"main": [
-			"com.mag.enderpearlsolver.EntryPoint"
+			"com.mag.enderpearlsolver.EnderPearlTools"
 		]
 	},
 	"mixins": [
