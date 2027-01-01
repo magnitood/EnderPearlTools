@@ -24,7 +24,7 @@ public class ImGuiManager {
     //////////////
 
     private static ImBoolean showDebugMenu = new ImBoolean(false);
-    public static ImBoolean showModMenu = new ImBoolean(false);
+    public static ImBoolean showModMenu = new ImBoolean(true);
     public static ImBoolean keepMenuButToggleMouseGrab = new ImBoolean(false);
 
     public static void initialize() {
@@ -61,7 +61,8 @@ public class ImGuiManager {
             ImGui.checkbox("Draw outline", SimulationRenderer.renderOutline);
             ImGui.checkbox("Simulate entity collisions", EnderPearlTools.sim.simulateEntityCollision);
             ImGui.checkbox("Simulate block collisions", EnderPearlTools.sim.simulateBlockCollision);
-            ImGui.checkbox("Keep menu but toggle mouse grab", keepMenuButToggleMouseGrab);
+            ImGui.checkbox("Don't hide menu on Toggle", keepMenuButToggleMouseGrab);
+
             if (ImGui.button("Show debug information")) showDebugMenu.set(true);
         }
         ImGui.end();

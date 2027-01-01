@@ -38,8 +38,22 @@ public abstract class MouseHandlerMixin {
             target = "Lnet/minecraft/client/KeyMapping;click(Lcom/mojang/blaze3d/platform/InputConstants$Key;)V"
         )
     )
-    private void yourHandlerMethod(InputConstants.Key key, Operation<Void> original) {
-        if (!ImGuiManager.showModMenu.get() || isMouseGrabbed())
+    private void onClick(InputConstants.Key key, Operation<Void> original) {
+        if (!ImGuiManager.showModMenu.get() || isMouseGrabbed()) {
             original.call(key);
+        }
+    }
+
+    @WrapOperation(
+        method = "onPress",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V"
+        )
+    )
+    private void onSet(InputConstants.Key key, boolean pressed, Operation<Void> original) {
+        if (!ImGuiManager.showModMenu.get() || isMouseGrabbed()) {
+            original.call(key, pressed);
+        }
     }
 }
